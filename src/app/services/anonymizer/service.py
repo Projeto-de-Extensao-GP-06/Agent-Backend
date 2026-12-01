@@ -68,6 +68,7 @@ CAMPOS_CIFRAR_DIRETO: set[str] = {
     "clientenomerazaosocial",
     "nomecliente",
     "clienteid",
+    "partecontraria",
     "usuarioresponsavelnome",
     "nomeusuarioresponsavel",
     "emailusuarioresponsavel",
@@ -111,6 +112,7 @@ CONTEXTOS_PARTE_SENSIVEL: set[str] = {
     "autor",
     "reu",
     "parte",
+    "partecontraria",
 }
 
 # Subcampos sensíveis quando dentro de um objeto em CONTEXTOS_PARTE_SENSIVEL
@@ -127,6 +129,7 @@ CAMPOS_FONTE_TERMOS_CONHECIDOS: set[str] = {
     "clientnomerazaosocial",
     "clientenomerazaosocial",
     "nomecliente",
+    "partecontraria",
     "usuarioresponsavelnome",
     "nomeusuarioresponsavel",
     "emailusuarioresponsavel",
@@ -292,7 +295,7 @@ def _obter_prefixo_campo(chave_norm: str) -> str:
         return "ID"
     if any(
         termo in chave_norm
-        for termo in ("nome", "razao", "responsavel", "usuario", "autor", "alteradopor", "modificadopor", "criadopor")
+        for termo in ("nome", "razao", "responsavel", "usuario", "autor", "alteradopor", "modificadopor", "criadopor", "partecontraria")
     ):
         return "PESSOA"
     return "DADO"
