@@ -202,6 +202,55 @@ class ServiceTests(unittest.TestCase):
         asyncio.run(_run())
         limpar_cofre_sessao(sessao)
 
+    @patch("src.app.services.agent_service.agent")
+    def test_pipeline_anonimiza_e_desanonimiza_parte_contraria(self, mock_agent):
+        from src.app.services.agent_service import executarPipelineAgente
+        from src.app.services.anonymizer import limpar_cofre_sessao
+
+        sessao = "test-parte-contraria"
+        limpar_cofre_sessao(sessao)
+
+        async def _fake_ainvoke(input_data, config):
+            human_msg = input_data["messages"][0].content
+            processo = input_data["dados_processo"]
+
+            self.assertNotIn("Carlos Eduardo Mendes", human_msg)
+            self.assertNotIn("Carlos Eduardo Mendes", processo["parteContraria"])
+            self.assertNotIn("Carlos Eduardo Mendes", processo["descricaoCaso"])
+            self.assertIsNone(processo.get("campoNulo"))
+
+            return {
+                "messages": [
+                    AIMessage(
+                        content=(
+                            f"Ação contra {processo['parteContraria']}. "
+                            f"Contexto: {processo['descricaoCaso']}"
+                        )
+                    )
+                ],
+                "dados_processo": processo,
+                "llm_calls": 1,
+            }
+
+        mock_agent.ainvoke = AsyncMock(side_effect=_fake_ainvoke)
+
+        async def _run():
+            resultado = await executarPipelineAgente(
+                mensagem="Qual a situação com Carlos Eduardo Mendes?",
+                idSessao=sessao,
+                dadosProcesso={
+                    "clientNomeRazaoSocial": "João da Silva",
+                    "parteContraria": "Carlos Eduardo Mendes",
+                    "descricaoCaso": "Cobrança em face de Carlos Eduardo Mendes.",
+                    "campoNulo": None,
+                },
+            )
+            self.assertIn("Carlos Eduardo Mendes", resultado["resposta"])
+            self.assertTrue(resultado["debug_info"]["dados_processo_anonimizado"]["parteContraria"].startswith("[PESSOA_"))
+
+        asyncio.run(_run())
+        limpar_cofre_sessao(sessao)
+
 
 if __name__ == "__main__":
     unittest.main()

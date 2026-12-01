@@ -75,6 +75,7 @@ Esse objeto poderá conter informações como:
 
 Identificação do processo.
 Dados do cliente.
+Parte contrária (quando informada).
 Tribunal responsável.
 Descrição do caso.
 Prioridade.
